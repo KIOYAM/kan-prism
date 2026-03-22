@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+
+  # ── PostgreSQL Database ───────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: kp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kan_prism
+      POSTGRES_USER: kp_user
+      POSTGRES_PASSWORD: kp_pass_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kp_user -d kan_prism"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis Cache (optional but recommended) ────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: kp_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ── KAN-PRISM Backend (FastAPI) ──────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kp_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://kp_user:kp_pass_local@db:5432/kan_prism
+      - REDIS_URL=redis://redis:6379/0
+      - APP_ENV=development
+    env_file:
+      - .env
+    volumes:
+      - .:/app                    # Live code reload in development
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn kan_prism.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:
+  redis_data:
