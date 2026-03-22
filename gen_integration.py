@@ -1,13 +1,15 @@
-from kan_prism.agents.base_agent import BaseAgent
+
+# Removed cluster imports to avoid circular issues during generation
+
 
 # ═══════════════════════════════════════════
-# INTEGRATION / RISK CLUSTER (RK01-RK25)
+# CORRECTED INTEGRATION / RISK CLUSTER (RK01-RK25)
 # ═══════════════════════════════════════════
 
 def to_camel_case(s):
     return ''.join(word.capitalize() for word in s.split('_'))
 
-template = """
+template = '''
 class {class_name}Agent(BaseAgent):
     name = "{name}"
     cluster = "risk"
@@ -15,15 +17,15 @@ class {class_name}Agent(BaseAgent):
     
     @property
     def system_prompt(self) -> str:
-        return \"\"\"You are a specialized risk analyst for {domain}.
+        return """You are a specialized risk analyst for {domain}.
 Your job: identify, quantify, and prioritize risks in your domain.
-Always output: {name, probability, impact, risk_score, mitigation}
-Be brutally honest. Do not downplay risks to be polite.\"\"\"
+Always output: {{name, probability, impact, risk_score, mitigation}}
+Be brutally honest. Do not downplay risks to be polite."""
     
     @property
     def user_prompt_template(self) -> str:
-        return \"\"\"Input: {{input}}
-Context: {{context}}
+        return """Input: {input}
+Context: {context}
 
 Analyze ALL {domain} risks present.
 For each risk:
@@ -34,22 +36,22 @@ For each risk:
 5. Mitigation strategy
 
 Respond in JSON: {{
-  \\\"risks\\\": [
+  "risks": [
     {{
-      \\\"name\\\": str,
-      \\\"description\\\": str,
-      \\\"probability\\\": float,
-      \\\"impact\\\": float,
-      \\\"risk_score\\\": float,
-      \\\"warning_signals\\\": [str],
-      \\\"mitigation\\\": str
+      "name": str,
+      "description": str,
+      "probability": float,
+      "impact": float,
+      "risk_score": float,
+      "warning_signals": [str],
+      "mitigation": str
     }}
   ],
-  \\\"aggregate_risk_score\\\": float,
-  \\\"top_risk\\\": str,
-  \\\"immediate_action\\\": str
-}}\"\"\"
-"""
+  "aggregate_risk_score": float,
+  "top_risk": str,
+  "immediate_action": str
+}}"""
+'''
 
 # RK01-RK25
 agents_list = [
@@ -83,13 +85,20 @@ agents_list = [
 output_file = 'D:/KAN-PRISM/kan_prism/agents/cluster_integration.py'
 
 with open(output_file, 'w', encoding='utf-8') as f:
-    f.write(\"from kan_prism.agents.base_agent import BaseAgent\\n\\n\")
-    f.write(\"# ═══════════════════════════════════════════\\n\")
-    f.write(\"# INTEGRATION / RISK CLUSTER (RK01-RK25)\\n\")
-    f.write(\"# ═══════════════════════════════════════════\\n\\n\")
+    f.write("from kan_prism.agents.base_agent import BaseAgent\n\n")
+    f.write("# ═══════════════════════════════════════════\n")
+    f.write("# INTEGRATION / RISK CLUSTER (RK01-RK25)\n")
+    f.write("# ═══════════════════════════════════════════\n\n")
     for name, keywords in agents_list:
         domain = name.replace('_', ' ').title()
-        class_name = to_camel_case(name)
-        f.write(template.format(class_name=class_name, name=name, keywords=keywords, domain=domain))
+        class_name = to_camel_case(name) + "Agent"
+        f.write(template.format(
+            class_name=class_name, 
+            name=name, 
+            keywords=keywords, 
+            domain=domain,
+            input="{input}",
+            context="{context}"
+        ))
 
 print(f"Successfully created {len(agents_list)} agents in {output_file}")

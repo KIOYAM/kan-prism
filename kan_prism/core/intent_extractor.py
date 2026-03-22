@@ -2,13 +2,13 @@ from kan_prism.utils.gemini_client import gemini
 
 class IntentExtractor:
     
-    SYSTEM = \"\"\"
+    SYSTEM = """
     You are an intent and context extraction specialist.
     Your job: analyze any input and extract structured intent metadata.
     This metadata drives which agents get selected for the analysis.
-    \"\"\"
+    """
     
-    USER_TEMPLATE = \"\"\"
+    USER_TEMPLATE = """
     Input to analyze: {input}
     
     Extract:
@@ -29,7 +29,7 @@ class IntentExtractor:
       "stakes": str,
       "required_expertise": [str]
     }}
-    \"\"\"
+    """
     
     async def extract(self, input_text: str) -> dict:
         result = await gemini.generate(

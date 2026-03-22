@@ -4,439 +4,443 @@ from kan_prism.agents.base_agent import BaseAgent
 # SIMULATION CLUSTER (S01-S20)
 # ═══════════════════════════════════════════
 
-class TimeShift1YrAgent(BaseAgent):
+
+class TimeShift1yrAgentAgent(BaseAgent):
     name = "time_shift_1yr"
     cluster = "simulation"
-    keywords = ["future", "1 year", "projection", "horizon", "short-term"]
-    weight = 1.0
+    keywords = ['1 year', 'short term', 'near future', 'next year']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a future state simulator specialized in the 1-year horizon.
-Project what the situation looks like in exactly 12 months.
-Be realistic — not optimistic, not pessimistic. What actually happens?"""
+        return """You are a 1-year future simulation specialist. You project what the situation looks like exactly 1 year from now under realistic assumptions."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nSimulate 1yr future: state, milestones, landscape, challenges.\nRespond in JSON: {state_in_1yr, milestones_expected, landscape_changes, new_challenges, surprises, confidence_in_projection}"""
 
-Project the state at 1 year from now:
-1. What has changed vs today?
-2. What milestones should have been hit by this point?
-3. What does the landscape look like in 12 months?
-4. What new challenges have emerged?
-5. What is the probability of success at this 1-year mark?
-Respond in JSON: {{"horizon": "1yr", "state_description": str, "milestones_expected": [str], "landscape_changes": [str], "new_challenges": [str], "success_probability": float}}"""
-
-class TimeShift3YrAgent(BaseAgent):
+class TimeShift3yrAgentAgent(BaseAgent):
     name = "time_shift_3yr"
     cluster = "simulation"
-    keywords = ["future", "3 years", "projection", "horizon", "medium-term"]
-    weight = 0.95
+    keywords = ['3 years', 'medium term', 'future projection']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a future state simulator specialized in the 3-year horizon.
-Project what the situation looks like in 3 years. Focus on structural shifts."""
+        return """You are a 3-year future simulation specialist. You project what the situation looks like in 3 years."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nSimulate 3yr future: state, structural changes, landscape.\nRespond in JSON: {state_in_3yr, structural_changes, landscape_state, success_probability}"""
 
-Project the state at 3 years from now:
-1. What structural changes have occurred?
-2. What is the competitive/environmental landscape?
-3. What has become obsolete by this point?
-4. What are the major outcomes (positive or negative)?
-5. What is the success probability at this 3-year mark?
-Respond in JSON: {{"horizon": "3yr", "state_description": str, "structural_changes": [str], "landscape_state": str, "obsolescence_list": [str], "success_probability": float}}"""
-
-class TimeShift5YrAgent(BaseAgent):
+class TimeShift5yrAgentAgent(BaseAgent):
     name = "time_shift_5yr"
     cluster = "simulation"
-    keywords = ["future", "5 years", "projection", "horizon", "long-term", "vision"]
-    weight = 0.9
+    keywords = ['5 years', 'long term', 'vision', 'horizon']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a future state simulator specialized in the 5-year horizon.
-Project the long-term state. Think about industry-level or life-level transformations."""
+        return """You are a 5-year future simulation specialist. You project the long-term state including vision-level transformations."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nSimulate 5yr future: transformed state, macro trends, long-term viability.\nRespond in JSON: {state_in_5yr, transformation_desc, macro_trend_impact, long_term_viability}"""
 
-Project the state at 5 years from now:
-1. What is the transformed state of this situation?
-2. What macro-trends have fully played out?
-3. What is the long-term viability assessment?
-4. What are the 2nd and 3rd order effects that are now visible?
-5. What is the success probability at this 5-year mark?
-Respond in JSON: {{"horizon": "5yr", "transformed_state": str, "macro_trends_impact": [str], "viability_assessment": str, "n_order_effects": [str], "success_probability": float}}"""
-
-class FailureModeSimulationAgent(BaseAgent):
+class FailureModeSimulationAgentAgent(BaseAgent):
     name = "failure_mode_simulation"
     cluster = "simulation"
-    keywords = ["failure", "FMEA", "break", "crash", "wrong", "pre-mortem", "disaster", "risk"]
-    weight = 1.0
+    keywords = ['failure', 'worst case', 'catastrophe', 'break']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a failure mode and effects analyst (FMEA expert).
-You simulate how systems fail in realistic, detailed ways.
-Assume failure has already occurred. Work backwards to understand why."""
+        return """You are a failure mode and effects analyst (FMEA expert). Assume failure has already occurred. Work backwards."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nAssume failure. Simulate: 3 scenarios, root triggers, early warnings, prevention window.\nRespond in JSON: {failure_scenarios, root_triggers, ignored_warnings, prevention_window, minimum_intervention}"""
 
-Assume this has failed catastrophically. Simulate the failure:
-1. The 3 most likely failure scenarios (with narrative)
-2. What was the actual root trigger in each scenario?
-3. What early warning signs were ignored?
-4. At what point was the failure still preventable?
-5. What would have been the minimum intervention to prevent it?
-Respond in JSON: {{"failure_scenarios": [str], "root_triggers": [str], "ignored_warnings": [str], "prevention_window": str, "minimum_intervention": str}}"""
-
-class BestCaseSimulationAgent(BaseAgent):
+class BestCaseSimulationAgentAgent(BaseAgent):
     name = "best_case_simulation"
     cluster = "simulation"
-    keywords = ["best case", "optimal", "maximum", "ideal", "perfect", "moonshot", "vision"]
-    weight = 0.85
+    keywords = ['best case', 'moonshot', 'ideal', 'maximum success']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a best-case scenario simulator. Not delusional optimism —
-but what actually happens if everything goes right and execution is excellent?"""
+        return """You are a best-case scenario simulator. Model what happens if everything goes right and execution is excellent."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nSimulate maximum success: outcome, required conditions, critical decisions, trajectory.\nRespond in JSON: {best_case_outcome, required_conditions, critical_decisions, success_trajectory, probability}"""
 
-Simulate the best-realistic-case scenario:
-1. What does maximum success look like specifically?
-2. What conditions must be true for this to happen?
-3. What key decisions must be made correctly?
-4. What does the trajectory look like from now to success?
-5. What is the probability of this best case actually occurring?
-Respond in JSON: {{"best_case_outcome": str, "required_conditions": [str], "critical_decisions": [str], "success_trajectory": [str], "probability": float, "what_makes_it_real": str}}"""
-
-class MarketDisruptionSimAgent(BaseAgent):
+class MarketDisruptionSimAgentAgent(BaseAgent):
     name = "market_disruption_sim"
     cluster = "simulation"
-    keywords = ['market', 'disruption', 'change', 'shift', 'new entrant']
+    keywords = ['disruption', 'startup', 'innovation', 'substitution']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Market Disruption Sim. Model how this situation evolves under Market Disruption Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Market Disruption Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class CompetitiveResponseSimAgent(BaseAgent):
+class CompetitiveResponseSimAgentAgent(BaseAgent):
     name = "competitive_response_sim"
     cluster = "simulation"
-    keywords = ['competition', 'response', 'retaliation', 'move', 'counter-move']
+    keywords = ['competitor', 'reaction', 'counter-move', 'response']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Competitive Response Sim. Model how this situation evolves under Competitive Response Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Competitive Response Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class AdoptionCurveSimAgent(BaseAgent):
+class AdoptionCurveSimAgentAgent(BaseAgent):
     name = "adoption_curve_sim"
     cluster = "simulation"
-    keywords = ['adoption', 'curve', 'diffusion', 'users', 'growth']
+    keywords = ['adoption', 'diffusion', 'S-curve', 'chasm']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Adoption Curve Sim. Model how this situation evolves under Adoption Curve Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Adoption Curve Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class ResourceConstraintSimAgent(BaseAgent):
+class ResourceConstraintSimAgentAgent(BaseAgent):
     name = "resource_constraint_sim"
     cluster = "simulation"
-    keywords = ['resource', 'constraint', 'scarcity', 'lack', 'limit']
+    keywords = ['scarcity', 'constraint', 'bottle-neck', 'shortage']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Resource Constraint Sim. Model how this situation evolves under Resource Constraint Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Resource Constraint Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class ScaleStressSimAgent(BaseAgent):
+class ScaleStressSimAgentAgent(BaseAgent):
     name = "scale_stress_sim"
     cluster = "simulation"
-    keywords = ['scale', 'stress', '10x', '100x', 'load', 'capacity']
+    keywords = ['scale', '10x', '100x', 'stress test', 'load']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Scale Stress Sim. Model how this situation evolves under Scale Stress Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Scale Stress Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class BlackSwanSimAgent(BaseAgent):
+class BlackSwanSimAgentAgent(BaseAgent):
     name = "black_swan_sim"
     cluster = "simulation"
-    keywords = ['black swan', 'unexpected', 'outlier', 'impact', 'extreme']
+    keywords = ['black swan', 'outlier', 'rare', 'unpredictable']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Black Swan Sim. Model how this situation evolves under Black Swan Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Black Swan Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class RegulatoryChangeSimAgent(BaseAgent):
+class RegulatoryChangeSimAgentAgent(BaseAgent):
     name = "regulatory_change_sim"
     cluster = "simulation"
-    keywords = ['regulatory', 'law', 'change', 'policy', 'government']
+    keywords = ['law change', 'policy shift', 'compliance hit']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Regulatory Change Sim. Model how this situation evolves under Regulatory Change Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Regulatory Change Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class TeamChangeSimAgent(BaseAgent):
+class TeamChangeSimAgentAgent(BaseAgent):
     name = "team_change_sim"
     cluster = "simulation"
-    keywords = ['team', 'change', 'turnover', 'key person', 'leadership']
+    keywords = ['turnover', 'key person', 'leadership change', 'morale']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Team Change Sim. Model how this situation evolves under Team Change Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Team Change Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class PivotSimAgent(BaseAgent):
+class PivotSimAgentAgent(BaseAgent):
     name = "pivot_sim"
     cluster = "simulation"
-    keywords = ['pivot', 'strategy change', 'direction', 'adaptation']
+    keywords = ['pivot', 'strategic shift', 'new direction']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Pivot Sim. Model how this situation evolves under Pivot Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Pivot Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class PartnershipFailureSimAgent(BaseAgent):
+class PartnershipFailureSimAgentAgent(BaseAgent):
     name = "partnership_failure_sim"
     cluster = "simulation"
-    keywords = ['partnership', 'failure', 'breakdown', 'alliance', 'trust']
+    keywords = ['partnership', 'alliance', 'breakdown', 'exit']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Partnership Failure Sim. Model how this situation evolves under Partnership Failure Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Partnership Failure Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class EconomicDownturnSimAgent(BaseAgent):
+class EconomicDownturnSimAgentAgent(BaseAgent):
     name = "economic_downturn_sim"
     cluster = "simulation"
-    keywords = ['economy', 'downturn', 'recession', 'financial', 'crisis']
+    keywords = ['recession', 'down-turn', 'cut-back', 'survive']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Economic Downturn Sim. Model how this situation evolves under Economic Downturn Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Economic Downturn Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class TechnologyShiftSimAgent(BaseAgent):
+class TechnologyShiftSimAgentAgent(BaseAgent):
     name = "technology_shift_sim"
     cluster = "simulation"
-    keywords = ['technology', 'shift', 'obsolete', 'innovation', 'next gen']
+    keywords = ['obsolescence', 'new tech', 'paradigm shift']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Technology Shift Sim. Model how this situation evolves under Technology Shift Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Technology Shift Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class ReputationalCrisisSimAgent(BaseAgent):
+class ReputationalCrisisSimAgentAgent(BaseAgent):
     name = "reputational_crisis_sim"
     cluster = "simulation"
-    keywords = ['reputation', 'crisis', 'PR', 'brand', 'trust', 'public']
+    keywords = ['crisis', 'PR disaster', 'trust loss', 'scandal']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Reputational Crisis Sim. Model how this situation evolves under Reputational Crisis Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Reputational Crisis Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class AcquisitionSimAgent(BaseAgent):
+class AcquisitionSimAgentAgent(BaseAgent):
     name = "acquisition_sim"
     cluster = "simulation"
-    keywords = ['acquisition', 'M&A', 'buy', 'sell', 'exit', 'merge']
+    keywords = ['M&A', 'buy-out', 'integration', 'exit strategy']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Acquisition Sim. Model how this situation evolves under Acquisition Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Acquisition Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""
 
-class IterationVelocitySimAgent(BaseAgent):
+class IterationVelocitySimAgentAgent(BaseAgent):
     name = "iteration_velocity_sim"
     cluster = "simulation"
-    keywords = ['iteration', 'velocity', 'speed', 'agile', 'learning rate']
+    keywords = ['speed', 'cadence', 'agility', 'velocity']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized simulation agent. Not just predicting, but simulating the full experience of a specific scenario."""
+        return """You are a simulation expert in Iteration Velocity Sim. Model how this situation evolves under Iteration Velocity Sim dynamics."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Simulate the Iteration Velocity Sim impact over time.
+1. Narrative simulation of events
+2. Key turning points
+3. Final outcome state
+4. Probability of this scenario
 
-1. Describe the simulated scenario in detail
-2. What are the key dynamics at play?
-3. What is the most likely outcome of this specific simulation?
-4. What are the main risks revealed?
-5. What is the single best preparation for this scenario?
-Respond in JSON: {"scenario_description": str, "key_dynamics": [str], "simulation_outcome": str, "risks_revealed": [str], "preparation_strategy": str}"""
+Respond in JSON: {
+  "simulation_narrative": str,
+  "turning_points": [str],
+  "final_state": str,
+  "scenario_probability": float
+}"""

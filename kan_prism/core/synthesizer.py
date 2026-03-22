@@ -1,49 +1,87 @@
+from typing import List, Dict, Any
 from kan_prism.agents.base_agent import AgentOutput
-from kan_prism.core.debate_engine import DebateResult
-from kan_prism.core.critic_loop import CriticResult
 from kan_prism.utils.gemini_client import gemini
+from kan_prism.utils.logger import logger
 
-class Synthesizer:
+class MasterSynthesizer:
+    """
+    KAN-PRISM Master Synthesizer:
+    Integrates all agent outputs, debate results, and simulation data into a final coherent narrative.
+    
+    RULE: Synthesis must be non-redundant and surface the most important insights.
+    """
+    
+    SYNTHESIS_SYSTEM = """
+    You are the KAN-PRISM Master Synthesizer. 
+    You have received outputs from up to 40 specialized agents, a cross-agent debate, and multiple simulations.
+    
+    Your goal: Create a single, high-fidelity, actionable strategic narrative.
+    - Resolve any remaining contradictions.
+    - Highlight the most critical "hidden" insights.
+    - Be decisive. Do not just list options. Recommend the best path.
+    - Synthesize, don't summarize. Create a new, higher-level whole.
+    
+    Respond in JSON: {
+      "executive_summary": str,
+      "top_5_insights": [str],
+      "strategic_recommendation": str,
+      "key_tension_resolved": str,
+      "implementation_roadmap": [str],
+      "final_verdict": str
+    }
+    """
     
     async def synthesize(
         self,
-        agent_outputs: list[AgentOutput],
-        debate_result: DebateResult,
-        critic_result: CriticResult,
-        simulations: dict,
-        failures: list,
-        gaps: list,
         input_text: str,
-    ) -> str:
+        agent_outputs: List[AgentOutput],
+        debate_summary: str,
+        simulation_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        Produce the final system output via a structured multi-stage synthesis.
+        """
+        logger.info("master_synthesis_start", agent_count=len(agent_outputs))
         
-        top_insights = "\\n".join([
-            f"[{o.agent_name}]: {str(o.structured_output)[:300]}"
-            for o in agent_outputs if o.status == "completed"
-        ][:10])
+        # Prepare context
+        completed_outputs = [o for o in agent_outputs if o.status == "completed"]
+        agent_data_summary = self._summarize_for_synthesis(completed_outputs)
         
-        result = await gemini.generate(
-            system_prompt="You are the master synthesizer. Create the final, actionable, brutally honest synthesis.",
-            user_prompt=f\"\"\"
-Question: {input_text}
-Insights: {top_insights}
-Debate Verdict: {debate_result.verdict}
-Critic Feedback: {str(critic_result.improvements_made)}
-Time Projections: {str(simulations)}
-Failure Modes: {str(failures)}
-Gaps: {str(gaps)}
-\"\"\",
-            expect_json=False
-        )
-        return result["content"].get("text", critic_result.final_synthesis)
+        try:
+            result = await gemini.generate(
+                system_prompt=self.SYNTHESIS_SYSTEM,
+                user_prompt=f"""
+                Original Question: {input_text}
+                
+                --- DEBATE VERDICT ---
+                {debate_summary}
+                
+                --- SIMULATION DATA ---
+                {str(simulation_data)}
+                
+                --- RAW AGENT INTELLIGENCE ---
+                {agent_data_summary}
+                """,
+                expect_json=True
+            )
+            
+            logger.info("master_synthesis_complete")
+            return result["content"]
+            
+        except Exception as e:
+            logger.error("master_synthesis_failed", error=str(e))
+            return {
+                "executive_summary": "Synthesis failed due to an internal error.",
+                "error": str(e)
+            }
+            
+    def _summarize_for_synthesis(self, outputs: List[AgentOutput]) -> str:
+        """Condensed summary of all agents for the synthesizer context window."""
+        lines = []
+        for o in outputs:
+            # Only include the meat of the output
+            lines.append(f"[{o.agent_name}]: {str(o.structured_output)[:400]}")
+        return "\n---\n".join(lines)
 
-    async def detect_knowledge_gaps(
-        self,
-        agent_outputs: list[AgentOutput],
-        intent: dict,
-    ) -> list[str]:
-        result = await gemini.generate(
-            system_prompt="Identify what critical information is missing from this analysis.",
-            user_prompt=f"Intent: {str(intent)}\\nAgents: {[o.agent_name for o in agent_outputs]}",
-            expect_json=True
-        )
-        return result["content"].get("gaps", [])
+# Singleton synthesizer
+master_synthesizer = MasterSynthesizer()

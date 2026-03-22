@@ -1,6 +1,8 @@
 import uuid
 import hashlib
+import json
 from datetime import datetime, timezone
+from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from kan_prism.utils.logger import logger
@@ -75,7 +77,7 @@ class Ledger:
                     risk_score = :risk_score,
                     feasibility_score = :feasibility_score,
                     final_synthesis = :final_synthesis,
-                    final_output_json = :final_output_json::jsonb,
+                    final_output_json = CAST(:final_output_json AS JSONB),
                     agents_selected = :agents_selected,
                     agents_completed = :agents_completed,
                     agents_failed = :agents_failed,
@@ -87,11 +89,11 @@ class Ledger:
             {
                 "run_id": run_id,
                 "status": status,
-                "confidence_score": confidence_score,
-                "risk_score": risk_score,
-                "feasibility_score": feasibility_score,
+                "confidence_score": Decimal(str(confidence_score)),
+                "risk_score": Decimal(str(risk_score)),
+                "feasibility_score": Decimal(str(feasibility_score)),
                 "final_synthesis": final_output.get("final_synthesis", ""),
-                "final_output_json": str(final_output),
+                "final_output_json": json.dumps(final_output),
                 "agents_selected": agents_selected,
                 "agents_completed": agents_completed,
                 "agents_failed": agents_failed,

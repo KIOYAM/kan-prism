@@ -3,9 +3,9 @@ from kan_prism.agents.registry import get_registry
 from kan_prism.utils.logger import logger
 
 class AgentSelector:
-    \"\"\"
+    """
     Dynamically select 15-40 agents based on intent.
-    \"\"\"
+    """
     
     CLUSTER_MINIMUMS = {
         "knowledge": 5,

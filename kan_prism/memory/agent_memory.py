@@ -25,9 +25,9 @@ class AgentMemory:
                  execution_ms, prompt_tokens, error_message)
                 VALUES 
                 (:run_id, :agent_name, :cluster, :status, :raw_output,
-                 :structured_output::jsonb, :relevance_score, :quality_score,
+                 CAST(:structured_output AS JSONB), :relevance_score, :quality_score,
                  :confidence, :execution_ms, :prompt_tokens, :error_message)
-            \"\"\"),
+            """),
             {
                 "run_id": run_id,
                 "agent_name": output.agent_name,
@@ -39,7 +39,7 @@ class AgentMemory:
                 "quality_score": getattr(output, "quality_score", 0.0),
                 "confidence": output.confidence,
                 "execution_ms": output.execution_ms,
-                "prompt_tokens": output.tokens_used,
-                "error_message": output.error,
+                "prompt_tokens": output.prompt_tokens,
+                "error_message": output.error_message,
             }
         )

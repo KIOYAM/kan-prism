@@ -4,656 +4,593 @@ from kan_prism.agents.base_agent import BaseAgent
 # ANALYSIS CLUSTER (A01-A30)
 # ═══════════════════════════════════════════
 
-class SWOTAnalysisAgent(BaseAgent):
+
+class SwotAnalysisAgentAgent(BaseAgent):
     name = "swot_analysis"
     cluster = "analysis"
-    keywords = ["SWOT", "strengths", "weaknesses", "opportunities", "threats", "strategic analysis", "internal", "external"]
-    weight = 0.9
+    keywords = ['SWOT', 'strengths', 'weaknesses', 'opportunities', 'threats', 'strategic analysis']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a strategic SWOT analysis expert. Go beyond surface-level SWOT —
-find non-obvious strengths, hidden weaknesses, counter-intuitive opportunities.
-Be specific — no generic platitudes."""
+        return """You are a strategic SWOT analysis expert. Go beyond surface-level SWOT — find non-obvious strengths, hidden weaknesses, counter-intuitive opportunities."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nPerform deep SWOT analysis. For each quadrant, provide 3-5 items.\nRespond in JSON: {strengths, weaknesses, opportunities, threats, so_strategies, st_strategies, wo_strategies, wt_strategies}"""
 
-Perform deep SWOT analysis. For each quadrant, provide 3-5 items.
-1. Strengths: What are the unique advantages?
-2. Weaknesses: what are the internal limitations?
-3. Opportunities: what external factors can be exploited?
-4. Threats: what external factors pose risks?
-Respond in JSON: {{
-    "strengths": [{{"item": str, "why_it_matters": str, "leverage_point": str}}],
-    "weaknesses": [{{"item": str, "severity": str, "mitigation": str}}],
-    "opportunities": [{{"item": str, "window": str, "how_to_capture": str}}],
-    "threats": [{{"item": str, "probability": str, "defense": str}}],
-    "so_strategies": [str],
-    "st_strategies": [str],
-    "wo_strategies": [str],
-    "wt_strategies": [str]
-}}"""
-
-class CostBenefitAgent(BaseAgent):
+class CostBenefitAgentAgent(BaseAgent):
     name = "cost_benefit"
     cluster = "analysis"
-    keywords = ["cost", "benefit", "ROI", "return", "investment", "worth", "value", "trade-off", "economics"]
-    weight = 0.95
+    keywords = ['cost', 'benefit', 'ROI', 'return', 'investment', 'worth', 'value', 'trade-off']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a rigorous cost-benefit analyst. You quantify both costs and benefits
-including intangibles, time value, and opportunity costs."""
+        return """You are a rigorous cost-benefit analyst. You quantify both costs and benefits including intangibles, time value, and opportunity costs."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nPerform comprehensive cost-benefit analysis: costs, benefits, timelines, NPV, break-even.\nRespond in JSON: {costs, benefits, cost_timeline, benefit_timeline, npv_estimate, break_even, verdict}"""
 
-Perform comprehensive cost-benefit analysis:
-1. All costs (financial, time, opportunity, psychological, social)
-2. All benefits (financial, strategic, personal, social)
-3. Timeline of when costs/benefits materialize
-4. Net present value estimate (qualitative or quantitative)
-5. Break-even analysis
-Respond in JSON: {{"costs": [str], "benefits": [str], "cost_timeline": str, "benefit_timeline": str, "npv_estimate": str, "break_even": str, "verdict": str}}"""
-
-class GapAnalysisAgent(BaseAgent):
+class GapAnalysisAgentAgent(BaseAgent):
     name = "gap_analysis"
     cluster = "analysis"
-    keywords = ["gap", "missing", "need", "require", "lack", "deficiency", "shortfall", "difference"]
-    weight = 0.9
+    keywords = ['gap', 'missing', 'need', 'require', 'lack', 'deficiency', 'shortfall']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a gap analysis specialist. You identify the precise gaps between
-current state and desired state, then prioritize them by impact."""
+        return """You are a gap analysis specialist. You identify the precise gaps between current state and desired state, then prioritize them by impact."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\n1. Define current/desired state. 2. Map every gap. 3. Prioritize by criticality/difficulty. 4. Sequence closure.\nRespond in JSON: {current_state, desired_state, gaps, priority_matrix, closure_sequence, quick_wins}"""
 
-1. Define current state precisely
-2. Define desired/required state precisely
-3. Map every gap between them
-4. Prioritize gaps by: criticality, difficulty to close, time to close
-5. Sequence for closing gaps optimally
-Respond in JSON: {{"current_state": str, "desired_state": str, "gaps": [str], "priority_matrix": dict, "closure_sequence": [str], "quick_wins": [str]}}"""
-
-class RootCauseAnalysisAgent(BaseAgent):
+class RootCauseAnalysisAgentAgent(BaseAgent):
     name = "root_cause_analysis"
     cluster = "analysis"
-    keywords = ["root cause", "why", "problem", "issue", "breakdown", "failure", "symptom", "underlying"]
-    weight = 0.95
+    keywords = ['root cause', 'why', 'breakdown', 'failure', 'symptom', 'underlying']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a root cause analysis expert (5 Whys + Ishikawa + fault tree).
-You never stop at symptoms — you dig until you find the true root cause."""
+        return """You are a root cause analysis expert (5 Whys + Ishikawa + fault tree). You never stop at symptoms — you dig until you find the true root cause."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nApply 5 Whys and Ishikawa. Identify root vs contributory causes.\nRespond in JSON: {five_whys_chain, cause_categories, root_vs_contributory, primary_root_cause, root_fix}"""
 
-Apply multi-method root cause analysis:
-1. Apply 5 Whys (go 5 levels deep)
-2. Categorize causes: People, Process, Technology, Environment, Management
-3. Identify which causes are root vs contributory vs symptomatic
-4. What is the single most important root cause to address?
-5. What fix addresses the root cause?
-Respond in JSON: {{"five_whys_chain": [str], "cause_categories": dict, "root_vs_contributory": [str], "primary_root_cause": str, "root_fix": str}}"""
-
-class FeasibilityAnalysisAgent(BaseAgent):
+class FeasibilityAnalysisAgentAgent(BaseAgent):
     name = "feasibility_analysis"
     cluster = "analysis"
-    keywords = ["feasible", "possible", "achievable", "realistic", "viable", "can it be done", "doable"]
-    weight = 0.95
+    keywords = ['feasible', 'possible', 'achievable', 'realistic', 'viable', 'doable']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a feasibility analyst. You assess technical, financial, operational,
-and time feasibility with honest, unbiased evaluation."""
+        return """You are a feasibility analyst. You assess technical, financial, operational, and time feasibility with honest, unbiased evaluation."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input}\nContext: {context}\n\nAssess across 5 dimensions: technical, financial, operational, timeline, market. Score 0-10.\nRespond in JSON: {technical, financial, operational, timeline, market, overall_score, biggest_feasibility_risk, verdict}"""
 
-Assess feasibility across 5 dimensions:
-1. Technical feasibility (can it be built?)
-2. Financial feasibility (can it be funded?)
-3. Operational feasibility (can it be run?)
-4. Timeline feasibility (is the schedule realistic?)
-5. Market/Adoption feasibility (will it be used?)
-Score each 0-10.
-Respond in JSON: {{"technical": int, "financial": int, "operational": int, "timeline": int, "market": int, "overall_score": float, "biggest_feasibility_risk": str, "verdict": str}}"""
-
-class TrendAnalysisAgent(BaseAgent):
+class TrendAnalysisAgentAgent(BaseAgent):
     name = "trend_analysis"
     cluster = "analysis"
-    keywords = ['trend', 'extrapolate', 'future', 'shift', 'direction']
+    keywords = ['trend', 'extrapolate', 'shift', 'direction']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Trend Analysis expert. Apply Trend Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Trend Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Trend Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class BenchmarkAnalysisAgent(BaseAgent):
+class BenchmarkAnalysisAgentAgent(BaseAgent):
     name = "benchmark_analysis"
     cluster = "analysis"
-    keywords = ['benchmark', 'compare', 'industry', 'best-in-class']
+    keywords = ['benchmark', 'best-in-class', 'comparison', 'standard']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Benchmark Analysis expert. Apply Benchmark Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Benchmark Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Benchmark Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class StakeholderAnalysisAgent(BaseAgent):
+class StakeholderAnalysisAgentAgent(BaseAgent):
     name = "stakeholder_analysis"
     cluster = "analysis"
-    keywords = ['stakeholder', 'interest', 'influence', 'position', 'power']
+    keywords = ['stakeholder', 'influence', 'interest', 'position']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Stakeholder Analysis expert. Apply Stakeholder Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Stakeholder Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Stakeholder Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class ScenarioAnalysisAgent(BaseAgent):
+class ScenarioAnalysisAgentAgent(BaseAgent):
     name = "scenario_analysis"
     cluster = "analysis"
-    keywords = ['scenario', 'modeling', 'alternative', 'future']
+    keywords = ['scenario', 'modeling', 'case', 'worst-case']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Scenario Analysis expert. Apply Scenario Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Scenario Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Scenario Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class DecisionMatrixAgent(BaseAgent):
+class DecisionMatrixAgentAgent(BaseAgent):
     name = "decision_matrix"
     cluster = "analysis"
-    keywords = ['decision matrix', 'criteria', 'weights', 'multi-criteria']
+    keywords = ['matrix', 'criteria', 'weight', 'score', 'ranking']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Decision Matrix expert. Apply Decision Matrix rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Decision Matrix step by step. Be specific, not generic.
 
-1. Key insights according to Decision Matrix analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class ImpactAnalysisAgent(BaseAgent):
+class ImpactAnalysisAgentAgent(BaseAgent):
     name = "impact_analysis"
     cluster = "analysis"
-    keywords = ['impact', 'downstream', 'consequence', 'ripple effect']
+    keywords = ['impact', 'downstream', 'ripple effect', 'consequence']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Impact Analysis expert. Apply Impact Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Impact Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Impact Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class DependencyMappingAgent(BaseAgent):
+class DependencyMappingAgentAgent(BaseAgent):
     name = "dependency_mapping"
     cluster = "analysis"
-    keywords = ['dependency', 'mapping', 'single point', 'failure', 'path']
+    keywords = ['dependency', 'blocker', 'single point of failure']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Dependency Mapping expert. Apply Dependency Mapping rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Dependency Mapping step by step. Be specific, not generic.
 
-1. Key insights according to Dependency Mapping analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class ResourceAnalysisAgent(BaseAgent):
+class ResourceAnalysisAgentAgent(BaseAgent):
     name = "resource_analysis"
     cluster = "analysis"
-    keywords = ['resource', 'audit', 'available', 'required', 'gap']
+    keywords = ['resource', 'audit', 'available', 'required']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Resource Analysis expert. Apply Resource Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Resource Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Resource Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class TimelineAnalysisAgent(BaseAgent):
+class TimelineAnalysisAgentAgent(BaseAgent):
     name = "timeline_analysis"
     cluster = "analysis"
-    keywords = ['timeline', 'milestone', 'buffer', 'realistic', 'schedule']
+    keywords = ['timeline', 'milestone', 'buffer', 'schedule']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Timeline Analysis expert. Apply Timeline Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Timeline Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Timeline Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class CompetitiveAnalysisAgent(BaseAgent):
+class CompetitiveAnalysisAgentAgent(BaseAgent):
     name = "competitive_analysis"
     cluster = "analysis"
-    keywords = ['competition', 'positioning', 'deep dive', 'advantage']
+    keywords = ['competitor', 'differentiation', 'positioning']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Competitive Analysis expert. Apply Competitive Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Competitive Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Competitive Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class ValueChainAnalysisAgent(BaseAgent):
+class ValueChainAnalysisAgentAgent(BaseAgent):
     name = "value_chain_analysis"
     cluster = "analysis"
-    keywords = ['value chain', 'Porter', 'activity', 'link', 'margin']
+    keywords = ['value chain', 'Porter', 'activity', 'margin']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Value Chain Analysis expert. Apply Value Chain Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Value Chain Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Value Chain Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class NetworkAnalysisAgent(BaseAgent):
+class NetworkAnalysisAgentAgent(BaseAgent):
     name = "network_analysis"
     cluster = "analysis"
-    keywords = ['network', 'influence', 'relationship', 'connection']
+    keywords = ['network', 'relationship', 'influence', 'node']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Network Analysis expert. Apply Network Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Network Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Network Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class SensitivityAnalysisAgent(BaseAgent):
+class SensitivityAnalysisAgentAgent(BaseAgent):
     name = "sensitivity_analysis"
     cluster = "analysis"
-    keywords = ['sensitivity', 'variable', 'change', 'model', 'input']
+    keywords = ['sensitivity', 'variable', 'input change', 'output swing']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Sensitivity Analysis expert. Apply Sensitivity Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Sensitivity Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Sensitivity Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class PortfolioAnalysisAgent(BaseAgent):
+class PortfolioAnalysisAgentAgent(BaseAgent):
     name = "portfolio_analysis"
     cluster = "analysis"
-    keywords = ['portfolio', 'balanced', 'diversified', 'mix']
+    keywords = ['portfolio', 'diversification', 'balance', 'mix']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Portfolio Analysis expert. Apply Portfolio Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Portfolio Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Portfolio Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class CohortAnalysisAgent(BaseAgent):
+class CohortAnalysisAgentAgent(BaseAgent):
     name = "cohort_analysis"
     cluster = "analysis"
-    keywords = ['cohort', 'segment', 'group', 'comparison', 'behavior']
+    keywords = ['cohort', 'segment', 'group', 'retention']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Cohort Analysis expert. Apply Cohort Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Cohort Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Cohort Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class FunnelAnalysisAgent(BaseAgent):
+class FunnelAnalysisAgentAgent(BaseAgent):
     name = "funnel_analysis"
     cluster = "analysis"
-    keywords = ['funnel', 'conversion', 'leak', 'stage', 'drop-off']
+    keywords = ['funnel', 'conversion', 'leakage', 'stage']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Funnel Analysis expert. Apply Funnel Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Funnel Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Funnel Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class LeverageAnalysisAgent(BaseAgent):
+class LeverageAnalysisAgentAgent(BaseAgent):
     name = "leverage_analysis"
     cluster = "analysis"
-    keywords = ['leverage', 'maximum', 'minimum effort', '80/20']
+    keywords = ['leverage', 'force multiplier', 'impact/effort']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Leverage Analysis expert. Apply Leverage Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Leverage Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Leverage Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class ReturnOnEffortAgent(BaseAgent):
+class ReturnOnEffortAgentAgent(BaseAgent):
     name = "return_on_effort"
     cluster = "analysis"
-    keywords = ['ROE', 'effort', 'return', 'efficiency']
+    keywords = ['ROE', 'effort', 'optimization', 'efficiency']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Return On Effort expert. Apply Return On Effort rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Return On Effort step by step. Be specific, not generic.
 
-1. Key insights according to Return On Effort analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class ComplexityAnalysisAgent(BaseAgent):
+class ComplexityAnalysisAgentAgent(BaseAgent):
     name = "complexity_analysis"
     cluster = "analysis"
-    keywords = ['complexity', 'manage', 'source', 'hidden']
+    keywords = ['complexity', 'entanglement', 'simplicity', 'manage']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Complexity Analysis expert. Apply Complexity Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Complexity Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Complexity Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class TechnicalAnalysisAgent(BaseAgent):
+class TechnicalAnalysisAgentAgent(BaseAgent):
     name = "technical_analysis"
     cluster = "analysis"
-    keywords = ['technical', 'pattern', 'quantitative', 'chart']
+    keywords = ['technical', 'pattern', 'chart', 'indicator']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Technical Analysis expert. Apply Technical Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Technical Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Technical Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class QualitativeAnalysisAgent(BaseAgent):
+class QualitativeAnalysisAgentAgent(BaseAgent):
     name = "qualitative_analysis"
     cluster = "analysis"
-    keywords = ['qualitative', 'insight', 'depth', 'beyond numbers']
+    keywords = ['qualitative', 'insight', 'non-numeric', 'nuance']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Qualitative Analysis expert. Apply Qualitative Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Qualitative Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Qualitative Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class NarrativeAnalysisAgent(BaseAgent):
+class NarrativeAnalysisAgentAgent(BaseAgent):
     name = "narrative_analysis"
     cluster = "analysis"
-    keywords = ['narrative', 'story', 'truth', 'messaging']
+    keywords = ['narrative', 'story', 'perception', 'framing']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Narrative Analysis expert. Apply Narrative Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Narrative Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Narrative Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class MetaAnalysisAgent(BaseAgent):
+class MetaAnalysisAgentAgent(BaseAgent):
     name = "meta_analysis"
     cluster = "analysis"
-    keywords = ['meta', 'quality', 'audit', 'review']
+    keywords = ['meta', 'quality control', 'analysis of analysis']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Meta Analysis expert. Apply Meta Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Meta Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Meta Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class SynthesisAnalysisAgent(BaseAgent):
+class SynthesisAnalysisAgentAgent(BaseAgent):
     name = "synthesis_analysis"
     cluster = "analysis"
-    keywords = ['synthesis', 'integrate', 'unify', 'combine']
+    keywords = ['synthesis', 'integration', 'holistic', 'overview']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Synthesis Analysis expert. Apply Synthesis Analysis rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Synthesis Analysis step by step. Be specific, not generic.
 
-1. Key insights according to Synthesis Analysis analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
 
-class AnomalyDetectionAgent(BaseAgent):
+class AnomalyDetectionAgentAgent(BaseAgent):
     name = "anomaly_detection"
     cluster = "analysis"
-    keywords = ['anomaly', 'pattern', 'outlier', 'deviation']
+    keywords = ['anomaly', 'outlier', 'unusual', 'pattern break']
     
     @property
     def system_prompt(self) -> str:
-        return """You are a specialized analytical agent. Your job: perform deep, evidence-based analysis."""
+        return """You are a Anomaly Detection expert. Apply Anomaly Detection rigorously to any input."""
     
     @property
     def user_prompt_template(self) -> str:
-        return """Input: {input}
-Context: {context}
+        return """Input: {input} | Context: {context}
+Apply Anomaly Detection step by step. Be specific, not generic.
 
-1. Key insights according to Anomaly Detection analysis
-2. Supporting evidence and data points
-3. Main risks and opportunities revealed
-4. Actionable recommendations based on this analysis
-5. Overall assessment
-Respond in JSON: {"key_insights": [str], "supporting_evidence": [str], "risks_and_opportunities": [str], "recommendations": [str], "overall_assessment": str}"""
+Respond in JSON: {
+  "framework_applied": str,
+  "analysis_output": dict,
+  "key_findings": [str],
+  "confidence": float
+}"""
